@@ -1,6 +1,6 @@
 # Smart Road Damage Detection
 
-A computer vision web app that detects road surface damage from images using a trained **Ultralytics YOLO** model (`best.pt`). Upload a road photo—or toggle the built-in sample image in the sidebar—to see bounding boxes, confidence scores, severity estimates, and maintenance recommendations.
+A computer vision web app that detects road surface damage from images using a trained **Ultralytics YOLO** model (`best.pt`). Upload a road photo to see bounding boxes, confidence scores, severity estimates, and maintenance recommendations.
 
 ![Smart Road Damage Detection Screenshot](images/demo.png)
 
@@ -16,7 +16,7 @@ A computer vision web app that detects road surface damage from images using a t
 
 ## How it works
 
-1. You upload a road image (or check **Use Built-in Sample Road Image** to run `test_images/China_Drone_000008.jpg`).
+1. Upload a road image (`JPG`, `JPEG`, or `PNG`) in the Streamlit interface.
 2. `best.pt` runs YOLO inference at `640×640` using the confidence threshold set in the sidebar.
 3. Each detected box is assigned a confidence-based severity tier (**Low**, **Medium**, **High**) and a matching maintenance suggestion, along with a summary breakdown table.
 

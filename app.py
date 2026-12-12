@@ -10,7 +10,6 @@ from ultralytics import YOLO
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "best.pt"
-SAMPLE_IMAGE_PATH = BASE_DIR / "test_images" / "China_Drone_000008.jpg"
 
 DAMAGE_NAMES = {
     0: "Longitudinal Crack",
@@ -40,7 +39,7 @@ def get_recommendation(severity: str) -> str:
 
 
 def extract_detections(result, model_names: dict) -> list[dict]:
-    """Extract structured detection records from a single Ultralytics YOLO result."""
+    """Extract structured detection records from a YOLO result."""
     detections: list[dict] = []
     if result.boxes is None or len(result.boxes) == 0:
         return detections
@@ -51,30 +50,25 @@ def extract_detections(result, model_names: dict) -> list[dict]:
         confidence = float(boxes.conf[i].item())
         damage_type = DAMAGE_NAMES.get(class_id, model_names.get(class_id, "Unknown"))
         severity = get_severity(confidence)
-        recommendation = get_recommendation(severity)
         detections.append(
             {
                 "Damage Type": damage_type,
                 "Confidence": confidence,
                 "Severity": severity,
-                "Maintenance Recommendation": recommendation,
+                "Maintenance Recommendation": get_recommendation(severity),
             }
         )
     return detections
 
 
 @st.cache_resource
-def load_yolo_model():
+def load_yolo_model() -> YOLO:
     """Load the trained YOLO road damage model."""
     return YOLO(MODEL_PATH)
 
 
 def main() -> None:
-    st.set_page_config(
-        page_title="Smart Road Damage Detection",
-        page_icon="🛣️",
-        layout="wide",
-    )
+    st.set_page_config(page_title="Smart Road Damage Detection", page_icon="🛣️", layout="wide")
 
     st.markdown(
         """
@@ -85,25 +79,19 @@ def main() -> None:
         """,
         unsafe_allow_html=True,
     )
-
     st.markdown('<div class="main-title">🛣️ Smart Road Damage Detection</div>', unsafe_allow_html=True)
     st.markdown('<div class="subtitle">AI-powered road damage detection using Ultralytics YOLO</div>', unsafe_allow_html=True)
 
     try:
         model = load_yolo_model()
     except Exception as exc:
-        st.error("❌ Unable to load the YOLO model.")
+        st.error("Unable to load the YOLO model.")
         st.error(str(exc))
         st.stop()
 
     with st.sidebar:
         st.header("⚙️ Detection Settings")
         conf_threshold = st.slider("Confidence Threshold", 0.10, 0.90, 0.20, 0.05)
-        use_sample = st.checkbox(
-            "Use Built-in Sample Road Image",
-            value=False,
-            disabled=not SAMPLE_IMAGE_PATH.exists(),
-        )
         st.divider()
         st.markdown("**Model:** YOLO (`best.pt`)")
         st.markdown("**Input Size:** 640 × 640")
@@ -111,17 +99,12 @@ def main() -> None:
 
     st.subheader("📤 Upload Road Image")
     uploaded_file = st.file_uploader(
-        "Upload a clear road image to detect possible road damage.",
+        "Upload a road image to detect possible road damage.",
         type=["jpg", "jpeg", "png"],
     )
 
-    image: Image.Image | None = None
     if uploaded_file is not None:
         image = Image.open(uploaded_file).convert("RGB")
-    elif use_sample and SAMPLE_IMAGE_PATH.exists():
-        image = Image.open(SAMPLE_IMAGE_PATH).convert("RGB")
-
-    if image is not None:
         col_orig, col_det = st.columns(2)
 
         with tempfile.NamedTemporaryFile(delete=False, suffix=".jpg") as temp_file:
@@ -129,7 +112,7 @@ def main() -> None:
             temp_image_path = temp_file.name
 
         try:
-            with st.spinner("🔍 Detecting road damage..."):
+            with st.spinner("Detecting road damage..."):
                 results = model.predict(
                     source=temp_image_path,
                     conf=conf_threshold,
@@ -146,7 +129,7 @@ def main() -> None:
 
         with col_orig:
             st.subheader("🖼️ Input Road Image")
-            st.image(image, caption="Uploaded / Sample Road Image", use_container_width=True)
+            st.image(image, caption="Uploaded Road Image", use_container_width=True)
 
         with col_det:
             st.subheader("🎯 Detection Visualization")
@@ -156,7 +139,7 @@ def main() -> None:
         detections = extract_detections(result, model.names)
 
         if detections:
-            st.success(f"✅ {len(detections)} damage detection(s) found.")
+            st.success(f"{len(detections)} damage detection(s) found.")
             df = pd.DataFrame(detections)
             display_df = df.copy()
             display_df["Confidence"] = (display_df["Confidence"] * 100).round(2).astype(str) + "%"
@@ -167,7 +150,7 @@ def main() -> None:
             st.subheader("📈 Damage Type Summary")
             st.dataframe(damage_counts, use_container_width=True, hide_index=True)
         else:
-            st.warning("⚠️ No road damage was detected at the current confidence threshold.")
+            st.warning("No road damage was detected at the current confidence threshold.")
 
     st.divider()
     st.caption("AI-Based Smart Road Damage Detection | YOLO Road Damage Model")
