@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from streamlit.testing.v1 import AppTest
+
 from app import SAMPLE_IMAGE_PATH, extract_detections, get_recommendation, get_severity, load_yolo_model
 
 
@@ -23,3 +25,13 @@ def test_yolo_model_detects_sample_road_damage():
         "Pothole",
         "Repair",
     }
+
+
+def test_streamlit_ui_sample_road_detection():
+    at = AppTest.from_file("app.py").run(timeout=30)
+    assert not at.exception
+
+    sample_cb = next(c for c in at.sidebar.checkbox if "Sample Road Image" in c.label)
+    sample_cb.check().run(timeout=30)
+    assert not at.exception
+    assert any("damage detection(s) found" in s.value for s in at.success)
