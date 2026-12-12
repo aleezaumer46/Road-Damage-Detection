@@ -1,168 +1,100 @@
 # 🛣️ AI-Based Smart Road Damage Detection
 
-An AI-powered web application for detecting road damage from road images using a trained YOLO-based object detection model.
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
+![YOLOv8](https://img.shields.io/badge/YOLO-Ultralytics-00FFFF?style=flat-square)
+![Streamlit](https://img.shields.io/badge/Streamlit-Web_App-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
+![Pytest](https://img.shields.io/badge/Tests-Pytest_Passing-22C55E?style=flat-square&logo=pytest&logoColor=white)
 
-## 📌 Project Overview
+An AI-powered Computer Vision application that detects and classifies road damage from road images using a trained **Ultralytics YOLO** object detection model (`best.pt`), outputting bounding-box visualizations, confidence scores, severity tiers, and maintenance recommendations via an interactive **Streamlit** web interface.
 
-This project detects different types of road damage from uploaded road images and provides:
+---
 
-* Damage Type
-* Confidence Score
-* Severity Level
-* Maintenance Recommendation
+## 📸 Screenshot
 
-The application provides an interactive web interface using Streamlit.
+![Smart Road Damage Detection Demo](images/demo.png)
 
-## 🔍 Supported Damage Types
+---
 
-The trained model detects five damage classes:
+## 🔍 Supported Damage Classes
 
-| Class | Damage Type        |
-| ----- | ------------------ |
-| D00   | Longitudinal Crack |
-| D10   | Transverse Crack   |
-| D20   | Alligator Crack    |
-| D40   | Pothole            |
-| D43   | Repair             |
+| Class ID | Code | Damage Type |
+| :---: | :---: | :--- |
+| `0` | `D00` | Longitudinal Crack |
+| `1` | `D10` | Transverse Crack |
+| `2` | `D20` | Alligator Crack |
+| `3` | `D40` | Pothole |
+| `4` | `D43` | Repair |
 
-## ⚙️ Application Workflow
+---
 
-```text
-Road Image
-    ↓
-Image Upload
-    ↓
-Image Preprocessing
-    ↓
-YOLO Model Prediction
-    ↓
-Damage Type
-    ↓
-Confidence Score
-    ↓
-Severity Level
-    ↓
-Maintenance Recommendation
-    ↓
-Display Results
-```
+## ✨ Features
 
-## 🤖 Model
+- **YOLO Bounding-Box Detection:** Runs `best.pt` at 640×640 resolution with adjustable confidence threshold in the sidebar.
+- **1-Click Built-in Sample Demo:** Toggle **Use Built-in Sample Road Image** (`test_images/China_Drone_000008.jpg`) to test detection instantly without uploading a file.
+- **Severity & Maintenance Recommendations:** Maps each detected defect to **Low**, **Medium**, or **High** priority action guidance.
+- **Structured Analytics Tables:** Displays per-detection breakdown and aggregated damage-type counts.
+- **Training & Evaluation Notebooks:** Includes end-to-end data preparation, EDA, training, and evaluation notebooks (`notebooks/`).
 
-The application uses a trained YOLO object detection model.
+---
 
-Trained model file:
-
-```text
-best.pt
-```
-
-The model was trained for five road-damage classes.
-
-## 📊 Application Output
-
-For each detected damage, the application displays:
-
-* Damage Type
-* Confidence Score
-* Severity
-* Maintenance Recommendation
-* Detection bounding box
-
-### Example
-
-```text
-Damage Type: Transverse Crack
-Confidence: 52.65%
-Severity: Medium
-Maintenance Recommendation: Schedule Maintenance
-```
-
-## 🛠️ Technologies Used
-
-* Python
-* Ultralytics YOLO
-* Streamlit
-* OpenCV
-* NumPy
-* Pillow
-
-## 📁 Project Structure
+## 📂 Project Structure
 
 ```text
 Road-Damage-Detection/
-│
-├── app.py
-├── test_model.py
-├── best.pt
-├── last.pt
-├── dataset.yaml
-├── requirements.txt
-├── README.md
-│
+├── app.py                        # Streamlit web application
+├── test_model.py                 # CLI inference test script
+├── best.pt                       # Trained YOLO weights
+├── last.pt                       # Final training checkpoint
+├── dataset.yaml                  # YOLO dataset configuration (5 classes)
+├── notebooks/                    # 01_data_preparation .. 04_model_evaluation
 ├── test_images/
-│   └── China_Drone_000008.jpg
-│
-└── runs/
+│   └── China_Drone_000008.jpg    # Sample drone road image
+├── tests/
+│   └── test_detection.py         # Automated pytest model & severity tests
+├── images/
+│   └── demo.png                  # Live detection screenshot
+├── Dockerfile                    # Container configuration
+├── pytest.ini                    # Pytest configuration
+├── requirements.txt              # Python dependencies
+└── README.md                     # Documentation
 ```
+
+---
 
 ## 🚀 How to Run Locally
 
-### 1. Clone or download the project
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/aleezaumer46/Road-Damage-Detection.git
+   cd Road-Damage-Detection
+   ```
 
-Open the project folder in VS Code.
+2. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-### 2. Install dependencies
+3. **Run the Streamlit application:**
+   ```bash
+   streamlit run app.py
+   ```
 
-Open the terminal and run:
+4. **Test via CLI (optional):**
+   ```bash
+   python test_model.py
+   ```
+
+---
+
+## 🧪 Running Tests
 
 ```bash
-pip install -r requirements.txt
+pytest -v
 ```
 
-### 3. Run the Streamlit application
+---
 
-```bash
-streamlit run app.py
-```
+## 👩‍💻 Author
 
-### 4. Upload an Image
-
-Upload a JPG, JPEG, or PNG road image through the application.
-
-The application will display the detected damage, confidence score, severity, and maintenance recommendation.
-
-## 📋 Severity Levels
-
-The application provides three severity levels:
-
-* Low
-* Medium
-* High
-
-The severity is estimated using the detected damage bounding-box area and damage type.
-
-## 🔧 Maintenance Recommendations
-
-| Severity | Recommendation               |
-| -------- | ---------------------------- |
-| Low      | No Immediate Action Required |
-| Medium   | Schedule Maintenance         |
-| High     | Immediate Repair Required    |
-
-## 🎯 Project Objective
-
-The objective of this project is to develop an AI-based road damage detection application that can assist in identifying road damage and providing an estimated severity and maintenance recommendation through an easy-to-use web interface.
-
-## 👩‍💻 Project Status
-
-* Model Training: Completed
-* Model Testing: Completed
-* Streamlit Application: Completed
-* Severity Assessment: Completed
-* Maintenance Recommendation: Completed
-* Requirements File: Completed
-* README: Completed
-* GitHub Deployment: Pending
-* Hugging Face Deployment: Pending
-* Demonstration Video: Pending
+**Aleeza Umer** — BSAI Student | AI & Machine Learning Enthusiast  
+GitHub: [@aleezaumer46](https://github.com/aleezaumer46)
